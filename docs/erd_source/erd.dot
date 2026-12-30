@@ -1,0 +1,138 @@
+// Ethiopian Market Price Monitor - Entity Relationship Diagram source (Graphviz DOT).
+// Render with:  dot -Tpng docs/erd_source/erd.dot -o docs/erd.png
+// The committed docs/erd.png was rendered by scripts/make_erd.py (matplotlib),
+// which does not need Graphviz. This DOT file carries the same entities, keys
+// and cardinalities for editing in any Graphviz tool.
+digraph erd {
+    graph [rankdir=LR, fontname="Helvetica", fontsize=12, label="Ethiopian Market Price Monitor - ERD (CS2030, Section A, Group 3)\n1 = exactly one | 0..N = zero or more | 1..N = one or more | 0..1 = zero or one", labelloc=t, nodesep=0.45, ranksep=0.9];
+    node  [shape=plaintext, fontname="Helvetica", fontsize=10];
+    edge  [fontname="Helvetica", fontsize=9, arrowhead=none];
+
+    commodities [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+        <TR><TD BGCOLOR="#dbe7f3"><B>commodities</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> commodity_id INTEGER</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>UQ</B> commodity TEXT</TD></TR>
+        <TR><TD ALIGN="LEFT">category TEXT</TD></TR>
+      </TABLE>>];
+
+    price_flags [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+        <TR><TD BGCOLOR="#dbe7f3"><B>price_flags</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> priceflag TEXT</TD></TR>
+        <TR><TD ALIGN="LEFT">description TEXT NULL</TD></TR>
+      </TABLE>>];
+
+    markets [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+        <TR><TD BGCOLOR="#dbe7f3"><B>markets</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> market_id INTEGER</TD></TR>
+        <TR><TD ALIGN="LEFT">market TEXT</TD></TR>
+        <TR><TD ALIGN="LEFT">countryiso3 CHAR(3)</TD></TR>
+        <TR><TD ALIGN="LEFT">admin1 TEXT NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">admin2 TEXT NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">latitude NUMERIC(9,6) NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">longitude NUMERIC(9,6) NULL</TD></TR>
+      </TABLE>>];
+
+    price_series [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+        <TR><TD BGCOLOR="#dbe7f3"><B>price_series</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> series_id INTEGER</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>FK</B> commodity_id -&gt; commodities</TD></TR>
+        <TR><TD ALIGN="LEFT">unit TEXT</TD></TR>
+        <TR><TD ALIGN="LEFT">pricetype TEXT</TD></TR>
+        <TR><TD ALIGN="LEFT">currency CHAR(3)</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>FK</B> priceflag -&gt; price_flags</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>UQ</B> (commodity_id, unit, pricetype, currency, priceflag)</TD></TR>
+      </TABLE>>];
+
+    import_batches [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+        <TR><TD BGCOLOR="#dbe7f3"><B>import_batches</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> batch_id BIGINT</TD></TR>
+        <TR><TD ALIGN="LEFT">status RUNNING|COMPLETED|FAILED</TD></TR>
+        <TR><TD ALIGN="LEFT">imported_by TEXT</TD></TR>
+        <TR><TD ALIGN="LEFT">prices_file, prices_sha256</TD></TR>
+        <TR><TD ALIGN="LEFT">markets_file, markets_sha256</TD></TR>
+        <TR><TD ALIGN="LEFT">rows_read_*, inserted/skipped/rejected counts</TD></TR>
+        <TR><TD ALIGN="LEFT">started_at, finished_at, error_message</TD></TR>
+        <TR><TD ALIGN="LEFT">metadata JSONB</TD></TR>
+      </TABLE>>];
+
+    import_rejections [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+        <TR><TD BGCOLOR="#dbe7f3"><B>import_rejections</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> rejection_id BIGINT</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>FK</B> batch_id -&gt; import_batches</TD></TR>
+        <TR><TD ALIGN="LEFT">source_file TEXT, line_number INTEGER</TD></TR>
+        <TR><TD ALIGN="LEFT">record JSONB</TD></TR>
+        <TR><TD ALIGN="LEFT">reason TEXT</TD></TR>
+      </TABLE>>];
+
+    source_observations [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+        <TR><TD BGCOLOR="#dbe7f3"><B>source_observations</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> observation_id BIGINT</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>UQ</B> source_key TEXT (wfp:&lt;sha256&gt; or TEST:*)</TD></TR>
+        <TR><TD ALIGN="LEFT">obs_date DATE</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>FK</B> market_id -&gt; markets</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>FK</B> series_id -&gt; price_series</TD></TR>
+        <TR><TD ALIGN="LEFT">price NUMERIC(12,2) CHECK &gt; 0</TD></TR>
+        <TR><TD ALIGN="LEFT">usdprice NUMERIC(12,4) NULL</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>FK</B> import_batch_id -&gt; import_batches</TD></TR>
+        <TR><TD ALIGN="LEFT">record_origin CHECK (wfp|test)</TD></TR>
+        <TR><TD ALIGN="LEFT">created_at TIMESTAMPTZ</TD></TR>
+      </TABLE>>];
+
+    review_cases [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+        <TR><TD BGCOLOR="#dbe7f3"><B>review_cases</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> case_id BIGINT</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>FK</B> observation_id -&gt; source_observations</TD></TR>
+        <TR><TD ALIGN="LEFT">opened_by TEXT, opened_at TIMESTAMPTZ</TD></TR>
+        <TR><TD ALIGN="LEFT">reason TEXT</TD></TR>
+        <TR><TD ALIGN="LEFT">priority CHECK (high|normal)</TD></TR>
+        <TR><TD ALIGN="LEFT">status CHECK (OPEN|RESOLVED)</TD></TR>
+        <TR><TD ALIGN="LEFT">resolved_by, resolved_at NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">decision NULL | Keep | Follow up | Insufficient evidence</TD></TR>
+        <TR><TD ALIGN="LEFT">resolution_reason TEXT NULL</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>UQ</B> partial UNIQUE (observation_id) WHERE status='OPEN'</TD></TR>
+      </TABLE>>];
+
+    review_case_history [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+        <TR><TD BGCOLOR="#dbe7f3"><B>review_case_history</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> history_id BIGINT</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>FK</B> case_id -&gt; review_cases</TD></TR>
+        <TR><TD ALIGN="LEFT">action CHECK (OPENED|RESOLVED)</TD></TR>
+        <TR><TD ALIGN="LEFT">actor TEXT, action_at TIMESTAMPTZ</TD></TR>
+        <TR><TD ALIGN="LEFT">priority, reason, decision, details</TD></TR>
+        <TR><TD ALIGN="LEFT">append-only (trigger)</TD></TR>
+      </TABLE>>];
+
+    review_audit [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+        <TR><TD BGCOLOR="#dbe7f3"><B>review_audit</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> audit_id BIGINT</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>FK UQ</B> case_id -&gt; review_cases</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>FK</B> observation_id -&gt; source_observations</TD></TR>
+        <TR><TD ALIGN="LEFT">reviewer TEXT</TD></TR>
+        <TR><TD ALIGN="LEFT">decision CHECK (Keep|Follow up|Insufficient evidence)</TD></TR>
+        <TR><TD ALIGN="LEFT">resolution_reason TEXT</TD></TR>
+        <TR><TD ALIGN="LEFT">audited_at TIMESTAMPTZ</TD></TR>
+        <TR><TD ALIGN="LEFT">written by trigger only; append-only (trigger)</TD></TR>
+      </TABLE>>];
+
+    // Relationships: parent -> child with cardinality and participation
+    commodities -> price_series [label="1 : 0..N\n(series total)"];
+    price_flags -> price_series [label="1 : 0..N\n(series total)"];
+    price_series -> source_observations [label="1 : 0..N\n(observation total)"];
+    markets -> source_observations [label="1 : 0..N\n(observation total)"];
+    import_batches -> source_observations [label="1 : 0..N\n(observation total)"];
+    import_batches -> import_rejections [label="1 : 0..N\n(rejection partial)"];
+    source_observations -> review_cases [label="1 : 0..N (max 1 OPEN)\n(case total)"];
+    review_cases -> review_case_history [label="1 : 1..N\n(history total)"];
+    review_cases -> review_audit [label="1 : 0..1\n(OPEN 0, RESOLVED 1)"];
+    source_observations -> review_audit [label="1 : 0..N\n(denormalised reference)", style=dashed];
+}

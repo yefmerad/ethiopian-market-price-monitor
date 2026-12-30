@@ -1,0 +1,24 @@
+# Optional helper: start PostgreSQL 16 in Docker.
+#   cp .env.example .env   (set passwords)
+#   docker compose up -d
+# Then follow README.md: create the database schema and roles from the host.
+services:
+  db:
+    image: postgres:16
+    container_name: emp_postgres
+    environment:
+      POSTGRES_USER: ${PG_ADMIN_USER:-postgres}
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:-postgres}
+      POSTGRES_DB: ${PGDATABASE:-ethiopian_market_price}
+    ports:
+      - "${PGPORT:-5432}:5432"
+    volumes:
+      - emp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_ADMIN_USER:-postgres} -d ${PGDATABASE:-ethiopian_market_price}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  emp_pgdata:
