@@ -1,0 +1,94 @@
+==============================================================================
+REPORT 1 - Price history: Harar, Rice KG Retail ETB actual, every month of 2025
+Generated with report_price_history() as emp_analyst; recursive CTE generates all 12 months.
+==============================================================================
+month      | market | commodity | unit | pricetype | currency | priceflag | price | observation_count | observation_ids | case_status | case_decision
+-----------+--------+-----------+------+-----------+----------+-----------+-------+-------------------+-----------------+-------------+--------------
+2025-01-01 | Harar  | Rice      | KG   | Retail    | ETB      | actual    | 100   | 1                 | 47396           | NULL        | NULL         
+2025-02-01 | Harar  | Rice      | KG   | Retail    | ETB      | actual    | 100   | 1                 | 48254           | NULL        | NULL         
+2025-03-01 | Harar  | Rice      | KG   | Retail    | ETB      | actual    | 110   | 1                 | 49034           | NULL        | NULL         
+2025-04-01 | Harar  | Rice      | KG   | Retail    | ETB      | actual    | 150   | 1                 | 49660           | RESOLVED    | Keep         
+2025-05-01 | Harar  | Rice      | KG   | Retail    | ETB      | actual    | 150   | 1                 | 50335           | NULL        | NULL         
+2025-06-01 | Harar  | Rice      | KG   | Retail    | ETB      | actual    | 150   | 1                 | 51187           | NULL        | NULL         
+2025-07-01 | Harar  | Rice      | KG   | Retail    | ETB      | actual    | NULL  | 0                 | NULL            | NULL        | NULL         
+2025-08-01 | Harar  | Rice      | KG   | Retail    | ETB      | actual    | 130   | 1                 | 52769           | NULL        | NULL         
+2025-09-01 | Harar  | Rice      | KG   | Retail    | ETB      | actual    | 125   | 1                 | 53630           | NULL        | NULL         
+2025-10-01 | Harar  | Rice      | KG   | Retail    | ETB      | actual    | 125   | 1                 | 54386           | NULL        | NULL         
+2025-11-01 | Harar  | Rice      | KG   | Retail    | ETB      | actual    | 125   | 1                 | 55067           | NULL        | NULL         
+2025-12-01 | Harar  | Rice      | KG   | Retail    | ETB      | actual    | 120   | 1                 | 55796           | NULL        | NULL         
+
+==============================================================================
+REPORT 2 - Market comparison: Harar minus Diredawa, 2025
+Matched months = months with a qualifying price at both markets; excluded months use EXCEPT.
+==============================================================================
+Matched months:
+month      | market1 | market2  | price_market1 | price_market2 | price_difference | market1_observation_ids | market2_observation_ids
+-----------+---------+----------+---------------+---------------+------------------+-------------------------+------------------------
+2025-01-01 | Harar   | Diredawa | 100           | 100           | 0                | 47396                   | 47378                  
+2025-02-01 | Harar   | Diredawa | 100           | 100           | 0                | 48254                   | 48213                  
+2025-03-01 | Harar   | Diredawa | 110           | 110           | 0                | 49034                   | 48994                  
+2025-04-01 | Harar   | Diredawa | 150           | 150           | 0                | 49660                   | 49623                  
+2025-05-01 | Harar   | Diredawa | 150           | 150           | 0                | 50335                   | 50296                  
+2025-06-01 | Harar   | Diredawa | 150           | 150           | 0                | 51187                   | 51169                  
+2025-08-01 | Harar   | Diredawa | 130           | 150           | -20              | 52769                   | 52752                  
+2025-09-01 | Harar   | Diredawa | 125           | 140           | -15              | 53630                   | 53613                  
+2025-10-01 | Harar   | Diredawa | 125           | 140           | -15              | 54386                   | 54369                  
+2025-11-01 | Harar   | Diredawa | 125           | 140           | -15              | 55067                   | 55050                  
+2025-12-01 | Harar   | Diredawa | 120           | 140           | -20              | 55796                   | 55756                  
+
+Excluded months (EXCEPT):
+month      | market1_missing | market2_missing | reason                      
+-----------+-----------------+-----------------+-----------------------------
+2025-07-01 | YES             | NO              | No qualifying price at Harar
+
+Matched months: 11 | Excluded months: 1 | Total calendar months: 12
+
+==============================================================================
+REPORT 3 - Changes to review: Harar, 2025, threshold 10 % month-over-month (LAG)
+Only consecutive calendar months are compared; July 2025 is missing so June and August are not compared.
+==============================================================================
+market | priceflag | previous_month | current_month | previous_price | current_price | price_change | pct_change | direction | previous_observation_ids | current_observation_ids | threshold_pct
+-------+-----------+----------------+---------------+----------------+---------------+--------------+------------+-----------+--------------------------+-------------------------+--------------
+Harar  | actual    | 2025-02-01     | 2025-03-01    | 100            | 110           | 10           | 10         | increase  | 48254                    | 49034                   | 10           
+Harar  | actual    | 2025-03-01     | 2025-04-01    | 110            | 150           | 40           | 36.36      | increase  | 49034                    | 49660                   | 10           
+
+With threshold 3 % (more changes become visible; August is still not compared because July is missing):
+priceflag | previous_month | current_month | previous_price | current_price | price_change | pct_change | direction
+----------+----------------+---------------+----------------+---------------+--------------+------------+----------
+actual    | 2025-02-01     | 2025-03-01    | 100            | 110           | 10           | 10         | increase 
+actual    | 2025-03-01     | 2025-04-01    | 110            | 150           | 40           | 36.36      | increase 
+actual    | 2025-08-01     | 2025-09-01    | 130            | 125           | -5           | -3.85      | decrease 
+actual    | 2025-11-01     | 2025-12-01    | 125            | 120           | -5           | -4         | decrease 
+
+==============================================================================
+REPORT 4 - Coverage: area 'Harari', Rice KG Retail ETB, flags actual and aggregate, 2025
+Every market in the area appears, including markets with zero qualifying months; one row per price flag.
+==============================================================================
+admin1 | market_id | market | priceflag | qualifying_months | qualifying_observations | first_month | last_month
+-------+-----------+--------+-----------+-------------------+-------------------------+-------------+-----------
+Harari | 3075      | Harar  | actual    | 11                | 11                      | 2025-01-01  | 2025-12-01
+Harari | 3075      | Harar  | aggregate | 0                 | 0                       | NULL        | NULL      
+
+==============================================================================
+REPORT 4 (second area) - Coverage: area 'Oromia', Rice KG Retail ETB actual, 2025 (first 15 rows shown)
+70 markets in Oromia; markets with no qualifying observation are included with count 0.
+==============================================================================
+admin1 | market_id | market              | priceflag | qualifying_months | qualifying_observations
+-------+-----------+---------------------+-----------+-------------------+------------------------
+Oromia | 481       | Ambo                | actual    | 0                 | 0                      
+Oromia | 10264     | Arba                | actual    | 0                 | 0                      
+Oromia | 10271     | Asebot              | actual    | 0                 | 0                      
+Oromia | 491       | Assela              | actual    | 0                 | 0                      
+Oromia | 6520      | Babile (E. HARERGE) | actual    | 0                 | 0                      
+Oromia | 10680     | Babili              | actual    | 0                 | 0                      
+Oromia | 11360     | Babo Gambel         | actual    | 0                 | 0                      
+Oromia | 10263     | Baka Kubi           | actual    | 0                 | 0                      
+Oromia | 463       | Beddenno            | actual    | 12                | 12                     
+Oromia | 470       | Bedessa             | actual    | 12                | 12                     
+Oromia | 10274     | Bisidimo            | actual    | 0                 | 0                      
+Oromia | 10265     | Boke Gudo           | actual    | 0                 | 0                      
+Oromia | 10266     | Boke Tiqo           | actual    | 0                 | 0                      
+Oromia | 10275     | Boko                | actual    | 0                 | 0                      
+Oromia | 11354     | Boneya Boshe        | actual    | 0                 | 0                      
+
+Rows: 70 | markets: 70 | markets with zero qualifying months: 62

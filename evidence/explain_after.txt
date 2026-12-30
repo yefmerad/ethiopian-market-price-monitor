@@ -1,0 +1,70 @@
+==============================================================================
+EXPLAIN ANALYZE - AFTER adding idx_observations_market_series_date
+Run at 2026-12-22T20:03:04+00:00 (UTC) by role emp_analyst
+==============================================================================
+
+Report query (Report 1 / Group 3 core query, parameters are bound):
+SELECT date_trunc('month', o.obs_date)::date AS month,
+       round(avg(o.price), 2)              AS avg_price,
+       count(*)                            AS observation_count,
+       string_agg(o.observation_id::text, ',' ORDER BY o.observation_id) AS observation_ids
+FROM source_observations o
+JOIN price_series s ON s.series_id = o.series_id
+WHERE o.market_id = %s
+  AND s.commodity_id = %s AND s.unit = %s AND s.pricetype = %s
+  AND s.currency = %s AND s.priceflag = %s
+  AND o.obs_date >= %s AND o.obs_date < %s
+GROUP BY 1
+ORDER BY 1
+
+Parameters: {"market_id": 3075, "commodity_id": 52, "unit": "KG", "pricetype": "Retail", "currency": "ETB", "priceflag": "actual", "from": "2025-01-01", "to_exclusive": "2026-01-01"}
+Index idx_observations_market_series_date present: True
+
+Indexes on source_observations at this moment:
+indexname                           | indexdef                                                                                                                                   
+------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------
+idx_observations_market_series_date | CREATE INDEX idx_observations_market_series_date ON public.source_observations USING btree (market_id, series_id, obs_date) INCLUDE (price)
+idx_source_observations_batch_id    | CREATE INDEX idx_source_observations_batch_id ON public.source_observations USING btree (import_batch_id)                                  
+idx_source_observations_obs_date    | CREATE INDEX idx_source_observations_obs_date ON public.source_observations USING btree (obs_date)                                         
+idx_source_observations_series_id   | CREATE INDEX idx_source_observations_series_id ON public.source_observations USING btree (series_id)                                       
+source_observations_pkey            | CREATE UNIQUE INDEX source_observations_pkey ON public.source_observations USING btree (observation_id)                                    
+uq_source_observations_source_key   | CREATE UNIQUE INDEX uq_source_observations_source_key ON public.source_observations USING btree (source_key)                               
+
+Result digest (sha256 of the JSON rows): 9c0ab1bf5c65facff05f860be102e93a86c371a844b4943df617381d4dcd88cd
+Result rows:
+month      | avg_price | observation_count | observation_ids
+-----------+-----------+-------------------+----------------
+2025-01-01 | 100       | 1                 | 47396          
+2025-02-01 | 100       | 1                 | 48254          
+2025-03-01 | 110       | 1                 | 49034          
+2025-04-01 | 150       | 1                 | 49660          
+2025-05-01 | 150       | 1                 | 50335          
+2025-06-01 | 150       | 1                 | 51187          
+2025-08-01 | 130       | 1                 | 52769          
+2025-09-01 | 125       | 1                 | 53630          
+2025-10-01 | 125       | 1                 | 54386          
+2025-11-01 | 125       | 1                 | 55067          
+2025-12-01 | 120       | 1                 | 55796          
+
+EXPLAIN (ANALYZE, BUFFERS) output:
+GroupAggregate  (cost=13.91..13.96 rows=1 width=76) (actual time=0.035..0.042 rows=11.00 loops=1)
+  Group Key: ((date_trunc('month'::text, (o.obs_date)::timestamp with time zone))::date)
+  Buffers: shared hit=16
+  ->  Sort  (cost=13.91..13.92 rows=1 width=17) (actual time=0.031..0.031 rows=11.00 loops=1)
+        Sort Key: ((date_trunc('month'::text, (o.obs_date)::timestamp with time zone))::date), o.observation_id
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=16
+        ->  Nested Loop  (cost=0.42..13.90 rows=1 width=17) (actual time=0.014..0.028 rows=11.00 loops=1)
+              Buffers: shared hit=16
+              ->  Seq Scan on price_series s  (cost=0.00..5.44 rows=1 width=4) (actual time=0.007..0.012 rows=1.00 loops=1)
+                    Filter: ((commodity_id = '52'::smallint) AND (unit = 'KG'::text) AND (pricetype = 'Retail'::text) AND (currency = 'ETB'::bpchar) AND (priceflag = 'actual'::text))
+                    Rows Removed by Filter: 152
+                    Buffers: shared hit=2
+              ->  Index Scan using idx_observations_market_series_date on source_observations o  (cost=0.42..8.44 rows=1 width=21) (actual time=0.005..0.010 rows=11.00 loops=1)
+                    Index Cond: ((market_id = '3075'::smallint) AND (series_id = s.series_id) AND (obs_date >= '2025-01-01'::date) AND (obs_date < '2026-01-01'::date))
+                    Index Searches: 1
+                    Buffers: shared hit=14
+Planning:
+  Buffers: shared hit=16
+Planning Time: 0.176 ms
+Execution Time: 0.060 ms

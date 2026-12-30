@@ -1,0 +1,71 @@
+==============================================================================
+GROUP 3 - Monthly Rice Price Availability: Harar vs Diredawa (2025)
+Generated at 2026-12-22T13:53:29+00:00 (UTC) by role emp_analyst
+Series: commodity_id=52 (Rice, not 'Rice (imported)'), unit=KG (1 KG), pricetype=Retail, currency=ETB, priceflag=actual
+Prices are the recorded 'price' column (ETB per KG). A missing price is NULL, never zero.
+==============================================================================
+reporting_month | harar_price | diredawa_price | harar_available | diredawa_available | classification | missing_market | harar_observation_ids | diredawa_observation_ids | review_case_status | review_case_decision
+----------------+-------------+----------------+-----------------+--------------------+----------------+----------------+-----------------------+--------------------------+--------------------+---------------------
+2025-01-01      | 100         | 100            | YES             | YES                | BOTH_MARKETS   | NULL           | 47396                 | 47378                    | NULL               | NULL                
+2025-02-01      | 100         | 100            | YES             | YES                | BOTH_MARKETS   | NULL           | 48254                 | 48213                    | NULL               | NULL                
+2025-03-01      | 110         | 110            | YES             | YES                | BOTH_MARKETS   | NULL           | 49034                 | 48994                    | NULL               | NULL                
+2025-04-01      | 150         | 150            | YES             | YES                | BOTH_MARKETS   | NULL           | 49660                 | 49623                    | RESOLVED           | Keep                
+2025-05-01      | 150         | 150            | YES             | YES                | BOTH_MARKETS   | NULL           | 50335                 | 50296                    | NULL               | NULL                
+2025-06-01      | 150         | 150            | YES             | YES                | BOTH_MARKETS   | NULL           | 51187                 | 51169                    | NULL               | NULL                
+2025-07-01      | NULL        | 150            | NO              | YES                | DIREDAWA_ONLY  | Harar          | NULL                  | 52000                    | RESOLVED           | Follow up           
+2025-08-01      | 130         | 150            | YES             | YES                | BOTH_MARKETS   | NULL           | 52769                 | 52752                    | NULL               | NULL                
+2025-09-01      | 125         | 140            | YES             | YES                | BOTH_MARKETS   | NULL           | 53630                 | 53613                    | NULL               | NULL                
+2025-10-01      | 125         | 140            | YES             | YES                | BOTH_MARKETS   | NULL           | 54386                 | 54369                    | NULL               | NULL                
+2025-11-01      | 125         | 140            | YES             | YES                | BOTH_MARKETS   | NULL           | 55067                 | 55050                    | NULL               | NULL                
+2025-12-01      | 120         | 140            | YES             | YES                | BOTH_MARKETS   | NULL           | 55796                 | 55756                    | NULL               | NULL                
+
+-- Classification summary --
+TOTAL_MONTHS: 12
+BOTH_MARKETS: 11
+HARAR_ONLY: 0
+DIREDAWA_ONLY: 1
+NEITHER_MARKET: 0
+MONTHS_WITH_MISSING_MARKET: 1
+MONTHS_WITH_BOTH_PRICES: 11
+MONTHS_WITH_NO_PRICE: 0
+
+-- Explanations --
+January 2025: BOTH_MARKETS - Harar and Diredawa both have a qualifying price (100.00 vs 100.00 ETB per KG).
+February 2025: BOTH_MARKETS - Harar and Diredawa both have a qualifying price (100.00 vs 100.00 ETB per KG).
+March 2025: BOTH_MARKETS - Harar and Diredawa both have a qualifying price (110.00 vs 110.00 ETB per KG).
+April 2025: BOTH_MARKETS - Harar and Diredawa both have a qualifying price (150.00 vs 150.00 ETB per KG).
+May 2025: BOTH_MARKETS - Harar and Diredawa both have a qualifying price (150.00 vs 150.00 ETB per KG).
+June 2025: BOTH_MARKETS - Harar and Diredawa both have a qualifying price (150.00 vs 150.00 ETB per KG).
+July 2025: DIREDAWA_ONLY - Diredawa has a qualifying price (150.00 ETB); Harar has no qualifying price for this month.
+August 2025: BOTH_MARKETS - Harar and Diredawa both have a qualifying price (130.00 vs 150.00 ETB per KG).
+September 2025: BOTH_MARKETS - Harar and Diredawa both have a qualifying price (125.00 vs 140.00 ETB per KG).
+October 2025: BOTH_MARKETS - Harar and Diredawa both have a qualifying price (125.00 vs 140.00 ETB per KG).
+November 2025: BOTH_MARKETS - Harar and Diredawa both have a qualifying price (125.00 vs 140.00 ETB per KG).
+December 2025: BOTH_MARKETS - Harar and Diredawa both have a qualifying price (120.00 vs 140.00 ETB per KG).
+
+-- Traceability: the 23 source observations behind the report --
+month      | market   | observation_id | obs_date   | price | usdprice | unit | priceflag | record_origin | case_id | case_status | case_decision
+-----------+----------+----------------+------------+-------+----------+------+-----------+---------------+---------+-------------+--------------
+2025-01-01 | Diredawa | 47378          | 2025-01-15 | 100   | 0.79     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-01-01 | Harar    | 47396          | 2025-01-15 | 100   | 0.79     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-02-01 | Diredawa | 48213          | 2025-02-15 | 100   | 0.79     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-02-01 | Harar    | 48254          | 2025-02-15 | 100   | 0.79     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-03-01 | Diredawa | 48994          | 2025-03-15 | 110   | 0.85     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-03-01 | Harar    | 49034          | 2025-03-15 | 110   | 0.85     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-04-01 | Diredawa | 49623          | 2025-04-15 | 150   | 1.15     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-04-01 | Harar    | 49660          | 2025-04-15 | 150   | 1.15     | KG   | actual    | wfp           | 3       | RESOLVED    | Keep         
+2025-05-01 | Diredawa | 50296          | 2025-05-15 | 150   | 1.11     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-05-01 | Harar    | 50335          | 2025-05-15 | 150   | 1.11     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-06-01 | Diredawa | 51169          | 2025-06-15 | 150   | 1.12     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-06-01 | Harar    | 51187          | 2025-06-15 | 150   | 1.12     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-07-01 | Diredawa | 52000          | 2025-07-15 | 150   | 1.08     | KG   | actual    | wfp           | 1       | RESOLVED    | Follow up    
+2025-08-01 | Diredawa | 52752          | 2025-08-15 | 150   | 1.06     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-08-01 | Harar    | 52769          | 2025-08-15 | 130   | 0.92     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-09-01 | Diredawa | 53613          | 2025-09-15 | 140   | 0.97     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-09-01 | Harar    | 53630          | 2025-09-15 | 125   | 0.87     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-10-01 | Diredawa | 54369          | 2025-10-15 | 140   | 0.95     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-10-01 | Harar    | 54386          | 2025-10-15 | 125   | 0.85     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-11-01 | Diredawa | 55050          | 2025-11-15 | 140   | 0.9      | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-11-01 | Harar    | 55067          | 2025-11-15 | 125   | 0.8      | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-12-01 | Diredawa | 55756          | 2025-12-15 | 140   | 0.9      | KG   | actual    | wfp           | NULL    | NULL        | NULL         
+2025-12-01 | Harar    | 55796          | 2025-12-15 | 120   | 0.77     | KG   | actual    | wfp           | NULL    | NULL        | NULL         
