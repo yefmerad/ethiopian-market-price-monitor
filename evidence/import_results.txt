@@ -1,0 +1,80 @@
+==============================================================================
+IMPORT 1 - first import of the supplied WFP snapshot
+Run at 2026-12-22T13:53:24+00:00 (UTC), role emp_importer
+==============================================================================
+Import batch      : 1 (COMPLETED)
+Markets file      : wfp_markets_eth.csv
+Markets SHA-256   : df3fad6d85fcb70383a62f3ca3e1891786a47f1fb0c5c930505e3be21c9f268b
+Prices file       : wfp_food_prices_eth.csv
+Prices SHA-256    : 22df31f0f8feeb960baff7aa8addb97c349fe20568f997e12ae660780ae4fc5f
+Markets read      : 327
+  inserted        : 327
+  already present : 0
+  rejected        : 0
+Prices read       : 66125
+  inserted        : 66125
+  duplicates skipped: 0 (already in database: 0, repeated inside the file: 0)
+  rejected        : 0
+Materialized view : Refreshed mv_monthly_price_summary: 66125 rows in 523.3 ms
+Duration          : 5.55 s
+-- Import log row (import_batches) --
+batch_id | status    | imported_by  | prices_file             | prices_sha256                                                    | markets_file        | markets_sha256                                                   | rows_read_markets | markets_inserted | markets_skipped | markets_rejected | rows_read_prices | observations_inserted | observations_duplicate | observations_rejected
+---------+-----------+--------------+-------------------------+------------------------------------------------------------------+---------------------+------------------------------------------------------------------+-------------------+------------------+-----------------+------------------+------------------+-----------------------+------------------------+----------------------
+1        | COMPLETED | emp_importer | wfp_food_prices_eth.csv | 22df31f0f8feeb960baff7aa8addb97c349fe20568f997e12ae660780ae4fc5f | wfp_markets_eth.csv | df3fad6d85fcb70383a62f3ca3e1891786a47f1fb0c5c930505e3be21c9f268b | 327               | 327              | 0               | 0                | 66125            | 66125                 | 0                      | 0                    
+
+==============================================================================
+IMPORT 2 - the same snapshot imported again (idempotency and review preservation)
+Run at 2026-12-22T13:53:28+00:00 (UTC), role emp_importer
+==============================================================================
+Import batch      : 2 (COMPLETED)
+Markets file      : wfp_markets_eth.csv
+Markets SHA-256   : df3fad6d85fcb70383a62f3ca3e1891786a47f1fb0c5c930505e3be21c9f268b
+Prices file       : wfp_food_prices_eth.csv
+Prices SHA-256    : 22df31f0f8feeb960baff7aa8addb97c349fe20568f997e12ae660780ae4fc5f
+Markets read      : 327
+  inserted        : 0
+  already present : 327
+  rejected        : 0
+Prices read       : 66125
+  inserted        : 0
+  duplicates skipped: 66125 (already in database: 66125, repeated inside the file: 0)
+  rejected        : 0
+Materialized view : Refreshed mv_monthly_price_summary: 66125 rows in 588.3 ms
+Duration          : 2.85 s
+-- Before vs after the second import --
+WFP observations      : before 66125 -> after 66125 (no duplicates created)
+Review cases          : before 2 -> after 2
+Review history rows   : before 4 -> after 4
+Review audit rows     : before 2 -> after 2
+Cases and resolutions unchanged: True
+
+==============================================================================
+IMPORT 3 - duplicate rows and invalid rows (temporary CSV built from one real row)
+The valid rows are duplicates of the existing snapshot; the other rows are invalid.
+==============================================================================
+Import batch      : 3 (COMPLETED)
+Markets file      : wfp_markets_eth.csv
+Markets SHA-256   : df3fad6d85fcb70383a62f3ca3e1891786a47f1fb0c5c930505e3be21c9f268b
+Prices file       : prices_duplicate_and_invalid.csv
+Prices SHA-256    : 5c98261b976144887a9d5f782376d48c0749312037dc59f10fcec5b075bce1a4
+Markets read      : 327
+  inserted        : 0
+  already present : 327
+  rejected        : 0
+Prices read       : 8
+  inserted        : 0
+  duplicates skipped: 2 (already in database: 2, repeated inside the file: 0)
+  rejected        : 6
+Materialized view : Refreshed mv_monthly_price_summary: 66125 rows in 498.9 ms
+Duration          : 0.10 s
+-- Rejected records stored in import_rejections (batch 3) --
+line_number | date       | market  | price | reason                                                                                                                   
+------------+------------+---------+-------+--------------------------------------------------------------------------------------------------------------------------
+4           | 2025-01-15 | Harar   | -5    | price '-5' must be greater than zero                                                                                     
+5           | 2025-13-40 | Harar   | 100   | invalid date '2025-13-40' (month must be in 1..12)                                                                       
+6           | 2025-01-15 | Nowhere | 100   | market_id 999999 ('Nowhere') is not in the market directory                                                              
+7           | 2025-01-15 | Harar   |       | required field 'price' is blank                                                                                          
+8           | 2025-01-15 | Harar   | abc   | price 'abc' is not a number                                                                                              
+9           | 2025-01-15 | Harar   | 100   | commodity_id 64 is already registered as 'Rice (imported)' (cereals and tubers); the row says 'Rice' (cereals and tubers)
+
+WFP observations before: 66125, after: 66125 (no invalid or duplicate row inserted)

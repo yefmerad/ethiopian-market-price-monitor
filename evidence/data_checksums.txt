@@ -1,0 +1,13 @@
+==============================================================================
+DATA CHECKSUMS - supplied course snapshot
+==============================================================================
+wfp_food_prices_eth.csv: sha256=22df31f0f8feeb960baff7aa8addb97c349fe20568f997e12ae660780ae4fc5f size=7944760 bytes
+  expected (Data_Source.txt): 22df31f0f8feeb960baff7aa8addb97c349fe20568f997e12ae660780ae4fc5f -> MATCH
+wfp_markets_eth.csv: sha256=df3fad6d85fcb70383a62f3ca3e1891786a47f1fb0c5c930505e3be21c9f268b size=14807 bytes
+  expected (Data_Source.txt): 29fa06eb154939881f9e84990fbad54b15bebd75b55b36c62bcb68393e39880e -> DIFFERENT
+Data_Source.txt: sha256=c3eb8be2e7fd0778e400344991f98e50db16ff1fb38e997d69a9d2013a297378 size=1630 bytes
+
+Note: wfp_food_prices_eth.csv is the unmodified file from the supplied ZIP and matches Data_Source.txt.
+wfp_markets_eth.csv was rebuilt as CSV from the attached market-directory document because the ZIP
+held only the price file. It has all 327 market rows, but its byte stream is not identical to the
+original download, so the SHA-256 differs.
