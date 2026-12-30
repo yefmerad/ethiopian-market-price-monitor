@@ -1,0 +1,23 @@
+# Local secrets and environment
+.env
+
+# Local tooling (portable PostgreSQL, virtual environment)
+.venv/
+.tools/
+.cloud-attachments/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.coverage
+
+# Local backups (the evidence text files are committed)
+backups/*.dump
+backups/*.sql
+backups/*.tar
+
+# OS / editor
+.DS_Store
+Thumbs.db
